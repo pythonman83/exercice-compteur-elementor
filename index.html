@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutoriel Elementor – Widget Compteur | MODE 83</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ════════════════════════════════════════════════════
+           CSS VARIABLES & THEME
+           ════════════════════════════════════════════════════ */
+        :root {
+            --primary: #6C3CE1;
+            --primary-light: #8B5CF6;
+            --primary-dark: #4C1D95;
+            --accent: #F59E0B;
+            --accent-light: #FCD34D;
+            --success: #10B981;
+            --danger: #EF4444;
+            --info: #3B82F6;
+            --bg-dark: #0B0E1A;
+            --bg-card: #131729;
+            --bg-card-hover: #1A1F37;
+            --glass: rgba(108, 60, 225, 0.08);
+            --glass-border: rgba(108, 60, 225, 0.2);
+            --text-primary: #F1F0FB;
+            --text-secondary: #9CA3AF;
+            --text-muted: #6B7280;
+            --font-display: 'Playfair Display', Georgia, serif;
+            --font-body: 'DM Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --shadow-glow: 0 0 40px rgba(108, 60, 225, 0.15);
+            --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ════════════════════════════════════════════════════
+           RESET & BASE
+           ════════════════════════════════════════════════════ */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        ::selection {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* ════════════════════════════════════════════════════
+           ANIMATED BACKGROUND
+           ════════════════════════════════════════════════════ */
+        .bg-mesh {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(ellipse 80% 50% at 20% 20%, rgba(108, 60, 225, 0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 80%, rgba(245, 158, 11, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse 50% 50% at 50% 50%, rgba(59, 130, 246, 0.04) 0%, transparent 50%);
+        }
+
+        .grain-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* ════════════════════════════════════════════════════
+           HERO HEADER
+           ════════════════════════════════════════════════════ */
+        .hero {
+            min-height: 70vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding: 6rem 0 4rem;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(108, 60, 225, 0.2), transparent 70%);
+            animation: float 12s ease-in-out infinite;
+            border-radius: 50%;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.1), transparent 70%);
+            animation: float 15s ease-in-out infinite reverse;
+            border-radius: 50%;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -40px) scale(1.05); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--primary-light);
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .hero-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.8s ease-out 0.1s both;
+        }
+
+        .hero h1 .gradient-text {
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--accent) 50%, var(--primary-light) 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 4s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .hero-subtitle {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+        }
+
+        .hero-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .hero-meta-item svg {
+            width: 18px;
+            height: 18px;
+            color: var(--primary-light);
+        }
+
+        /* ════════════════════════════════════════════════════
+           ANIMATIONS
+           ════════════════════════════════════════════════════ */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ════════════════════════════════════════════════════
+           TABLE OF CONTENTS (SIDEBAR)
+           ════════════════════════════════════════════════════ */
+        .toc-sidebar {
+            position: sticky;
+            top: 2rem;
+        }
+
+        .toc-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-card);
+        }
+
+        .toc-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .toc-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .toc-list li {
+            margin-bottom: 4px;
+        }
+
+        .toc-list a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            transition: all 0.3s ease;
+        }
+
+        .toc-list a:hover,
+        .toc-list a.active {
+            color: var(--text-primary);
+            background: var(--glass);
+        }
+
+        .toc-list a.active {
+            color: var(--primary-light);
+            border-left: 2px solid var(--primary-light);
+        }
+
+        .toc-step-num {
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(108, 60, 225, 0.15);
+            color: var(--primary-light);
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            flex-shrink: 0;
+        }
+
+        /* ════════════════════════════════════════════════════
+           PROGRESS BAR
+           ════════════════════════════════════════════════════ */
+        .progress-track {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-custom {
+            height: 4px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 4px;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+
+        /* ════════════════════════════════════════════════════
+           STEP CARDS
+           ════════════════════════════════════════════════════ */
+        .step-section {
+            margin-bottom: 3rem;
+            scroll-margin-top: 2rem;
+        }
+
+        .step-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+            transition: all 0.4s ease;
+        }
+
+        .step-card:hover {
+            border-color: rgba(108, 60, 225, 0.2);
+            box-shadow: var(--shadow-card), var(--shadow-glow);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem 2rem;
+            background: linear-gradient(135deg, rgba(108, 60, 225, 0.08), transparent);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.3s ease;
+        }
+
+        .step-header:hover {
+            background: linear-gradient(135deg, rgba(108, 60, 225, 0.14), transparent);
+        }
+
+        .step-number {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            border-radius: 12px;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(108, 60, 225, 0.3);
+        }
+
+        .step-number.completed {
+            background: linear-gradient(135deg, var(--success), #059669);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .step-header-text h3 {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .step-header-text .step-subtitle {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .step-toggle {
+            margin-left: auto;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.04);
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .step-toggle svg {
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+            transition: transform 0.3s ease;
+        }
+
+        .step-card.open .step-toggle svg {
+            transform: rotate(180deg);
+        }
+
+        .step-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .step-card.open .step-body {
+            max-height: 5000px;
+        }
+
+        .step-content {
+            padding: 2rem;
+        }
+
+        .step-content p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .step-content strong {
+            color: var(--text-primary);
+        }
+
+        /* ════════════════════════════════════════════════════
+           INSTRUCTION LIST INSIDE STEPS
+           ════════════════════════════════════════════════════ */
+        .instruction-list {
+            list-style: none;
+            padding: 0;
+            margin: 1.2rem 0;
+        }
+
+        .instruction-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-bottom: 6px;
+            border-radius: var(--radius-sm);
+            background: rgba(255,255,255,0.02);
+            border-left: 3px solid var(--primary);
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .instruction-list li:hover {
+            background: rgba(108, 60, 225, 0.06);
+            border-left-color: var(--accent);
+        }
+
+        .instruction-list li .inst-icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(108, 60, 225, 0.15);
+            color: var(--primary-light);
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-top: 1px;
+        }
+
+        /* ════════════════════════════════════════════════════
+           CONFIG TABLE
+           ════════════════════════════════════════════════════ */
+        .config-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 1.5rem 0;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .config-table thead {
+            background: linear-gradient(135deg, rgba(108, 60, 225, 0.15), rgba(108, 60, 225, 0.08));
+        }
+
+        .config-table th {
+            padding: 12px 16px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--primary-light);
+            text-align: left;
+        }
+
+        .config-table td {
+            padding: 12px 16px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .config-table tbody tr {
+            transition: background 0.3s ease;
+        }
+
+        .config-table tbody tr:hover {
+            background: rgba(108, 60, 225, 0.04);
+        }
+
+        .config-table code {
+            background: rgba(108, 60, 225, 0.12);
+            color: var(--accent-light);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+        }
+
+        /* ════════════════════════════════════════════════════
+           INFO / TIP / WARNING BOXES
+           ════════════════════════════════════════════════════ */
+        .callout {
+            display: flex;
+            gap: 14px;
+            padding: 1.2rem 1.4rem;
+            border-radius: var(--radius-sm);
+            margin: 1.2rem 0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .callout-icon {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .callout-tip {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: #6EE7B7;
+        }
+
+        .callout-tip .callout-icon {
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .callout-info {
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            color: #93C5FD;
+        }
+
+        .callout-info .callout-icon {
+            background: rgba(59, 130, 246, 0.15);
+        }
+
+        .callout-warning {
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            color: var(--accent-light);
+        }
+
+        .callout-warning .callout-icon {
+            background: rgba(245, 158, 11, 0.15);
+        }
+
+        /* ════════════════════════════════════════════════════
+           SCREENSHOT PLACEHOLDERS
+           ════════════════════════════════════════════════════ */
+        .screenshot-placeholder {
+            background: linear-gradient(135deg, var(--bg-card-hover), var(--bg-card));
+            border: 2px dashed rgba(108, 60, 225, 0.25);
+            border-radius: var(--radius);
+            padding: 3rem 2rem;
+            text-align: center;
+            margin: 1.5rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screenshot-placeholder::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                repeating-linear-gradient(0deg, transparent, transparent 20px, rgba(108, 60, 225, 0.03) 20px, rgba(108, 60, 225, 0.03) 21px),
+                repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(108, 60, 225, 0.03) 20px, rgba(108, 60, 225, 0.03) 21px);
+        }
+
+        .screenshot-placeholder .ss-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+            position: relative;
+        }
+
+        .screenshot-placeholder .ss-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            position: relative;
+        }
+
+        /* ════════════════════════════════════════════════════
+           PREVIEW SECTION (LIVE DEMO)
+           ════════════════════════════════════════════════════ */
+        .preview-section {
+            padding: 4rem 0;
+            margin-top: 3rem;
+            position: relative;
+        }
+
+        .preview-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: var(--accent);
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        .preview-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.8rem, 3vw, 2.5rem);
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .preview-subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .counter-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: var(--radius);
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .counter-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .counter-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--glass-border);
+            box-shadow: var(--shadow-card), var(--shadow-glow);
+        }
+
+        .counter-card:hover::before {
+            opacity: 1;
+        }
+
+        .counter-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(108, 60, 225, 0.15), rgba(108, 60, 225, 0.05));
+            border-radius: 14px;
+            font-size: 1.5rem;
+        }
+
+        .counter-value {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--text-primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .counter-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* ════════════════════════════════════════════════════
+           CHECKLIST / COMPLETION
+           ════════════════════════════════════════════════════ */
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            margin-bottom: 4px;
+        }
+
+        .checklist-item:hover {
+            background: rgba(108, 60, 225, 0.06);
+        }
+
+        .checklist-item .check-box {
+            width: 22px;
+            height: 22px;
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .checklist-item.checked .check-box {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .checklist-item.checked .check-box svg {
+            opacity: 1;
+        }
+
+        .checklist-item .check-box svg {
+            width: 14px;
+            height: 14px;
+            color: #fff;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .checklist-item .check-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .checklist-item.checked .check-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        /* ════════════════════════════════════════════════════
+           BUTTON STYLES
+           ════════════════════════════════════════════════════ */
+        .btn-glow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(108, 60, 225, 0.3);
+        }
+
+        .btn-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108, 60, 225, 0.4);
+            color: #fff;
+        }
+
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            background: transparent;
+            color: var(--primary-light);
+            font-weight: 500;
+            font-size: 0.88rem;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-ghost:hover {
+            background: var(--glass);
+            color: #fff;
+        }
+
+        /* ════════════════════════════════════════════════════
+           FOOTER
+           ════════════════════════════════════════════════════ */
+        .site-footer {
+            margin-top: 5rem;
+            padding: 3rem 0;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-logo span {
+            color: var(--primary-light);
+        }
+
+        .site-footer p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* ════════════════════════════════════════════════════
+           RESPONSIVE
+           ════════════════════════════════════════════════════ */
+        @media (max-width: 991px) {
+            .toc-sidebar { display: none; }
+            .step-content { padding: 1.5rem; }
+            .step-header { padding: 1.2rem 1.5rem; }
+        }
+
+        @media (max-width: 767px) {
+            .hero { min-height: auto; padding: 4rem 0 2rem; }
+            .hero-meta { gap: 1rem; }
+            .step-header { flex-wrap: wrap; }
+            .counter-card { padding: 1.8rem 1rem; }
+            .counter-value { font-size: 2.2rem; }
+        }
+
+        /* ════════════════════════════════════════════════════
+           NAVIGATION ARROWS
+           ════════════════════════════════════════════════════ */
+        .step-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+
+        /* ════════════════════════════════════════════════════
+           OPTION TAGS
+           ════════════════════════════════════════════════════ */
+        .option-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            background: rgba(108, 60, 225, 0.12);
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--primary-light);
+            margin: 2px;
+        }
+
+        /* Column indicator */
+        .col-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: linear-gradient(135deg, rgba(108, 60, 225, 0.12), rgba(108, 60, 225, 0.04));
+            border: 1px solid rgba(108, 60, 225, 0.2);
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--primary-light);
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-mesh"></div>
+    <div class="grain-overlay"></div>
+
+    <!-- ═══════════════════════════════════════════════════
+         HERO SECTION
+         ═══════════════════════════════════════════════════ -->
+    <header class="hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="hero-badge">
+                        <span class="dot"></span>
+                        Tutoriel WordPress & Elementor
+                    </div>
+                    <h1>
+                        Widget <span class="gradient-text">compteur</span><br>
+                        pas à pas complet
+                    </h1>
+                    <p class="hero-subtitle">
+                        Apprenez à créer une section « Nos Chiffres Clés » percutante avec 4 compteurs animés grâce au widget Counter d'Elementor (version gratuite).
+                    </p>
+                    <div class="hero-meta">
+                        <div class="hero-meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                            <span>≈ 20–30 minutes</span>
+                        </div>
+                        <div class="hero-meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                            <span>Niveau : Débutant</span>
+                        </div>
+                        <div class="hero-meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                            <span>Elementor Gratuit</span>
+                        </div>
+                        <div class="hero-meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>
+                            <span>4 colonnes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════
+         MAIN CONTENT
+         ═══════════════════════════════════════════════════ -->
+    <main class="container pb-5">
+        <div class="row g-4">
+
+            <!-- SIDEBAR / TOC -->
+            <div class="col-lg-3 order-lg-1 order-2">
+                <div class="toc-sidebar">
+                    <div class="toc-card">
+                        <div class="toc-title">📋 Sommaire</div>
+                        <ul class="toc-list" id="tocList">
+                            <li><a href="#step0" data-step="0"><span class="toc-step-num">00</span> Prérequis</a></li>
+                            <li><a href="#step1" data-step="1"><span class="toc-step-num">01</span> Créer la section</a></li>
+                            <li><a href="#step2" data-step="2"><span class="toc-step-num">02</span> Structure 4 colonnes</a></li>
+                            <li><a href="#step3" data-step="3"><span class="toc-step-num">03</span> Compteur col. 1</a></li>
+                            <li><a href="#step4" data-step="4"><span class="toc-step-num">04</span> Compteur col. 2</a></li>
+                            <li><a href="#step5" data-step="5"><span class="toc-step-num">05</span> Compteur col. 3</a></li>
+                            <li><a href="#step6" data-step="6"><span class="toc-step-num">06</span> Compteur col. 4</a></li>
+                            <li><a href="#step7" data-step="7"><span class="toc-step-num">07</span> Style & design</a></li>
+                            <li><a href="#step8" data-step="8"><span class="toc-step-num">08</span> Responsive</a></li>
+                            <li><a href="#step9" data-step="9"><span class="toc-step-num">09</span> Publier & tester</a></li>
+                        </ul>
+                        <div class="progress-track">
+                            <div class="progress-label">
+                                <span>Progression</span>
+                                <span id="progressPercent">0%</span>
+                            </div>
+                            <div class="progress-bar-custom">
+                                <div class="progress-bar-fill" id="progressBar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEPS CONTENT -->
+            <div class="col-lg-9 order-lg-2 order-1">
+
+                <!-- ═══ ÉTAPE 0 : PRÉREQUIS ═══ -->
+                <section class="step-section reveal" id="step0">
+                    <div class="step-card open">
+                        <div class="step-header" onclick="toggleStep(this)">
+                            <div class="step-number" id="stepNum0">00</div>
+                            <div class="step-header-text">
+                                <h3>Prérequis avant de commencer</h3>
+                                <div class="step-subtitle">Vérifiez que tout est prêt</div>
+                            </div>
+                            <div class="step-toggle">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                            </div>
+                        </div>
+                        <div class="step-body">
+                            <div class="step-content">
+                                <p>Avant de créer votre section « Nos Chiffres Clés », assurez-vous que les éléments suivants sont en place :</p>
+
+                                <div id="checklist0" class="mb-3">
+                                    <div class="checklist-item" onclick="toggleCheck(this)">
+                                        <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+                                        <span class="check-text"><strong>WordPress installé</strong> — version 6.x ou supérieure recommandée</span>
+                                    </div>
+                                    <div class="checklist-item" onclick="toggleCheck(this)">
+                                        <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+                                        <span class="check-text"><strong>Elementor (gratuit)</strong> — plugin installé et activé</span>
+                                    </div>
+                                    <div class="checklist-item" onclick="toggleCheck(this)">
+                                        <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+                                        <span class="check-text"><strong>Une page ou article</strong> — créé et ouvert avec l'éditeur Elementor</span>
+                                    </div>
+                                    <div class="checklist-item" onclick="toggleCheck(this)">
+                                        <div class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+                                        <span class="check-text"><strong>Thème compatible</strong> — Hello Elementor ou Astra recommandé</span>
+                                    </div>
+                                </div>
+
+                                <div class="callout callout-info">
+                                    <div class="callout-icon">💡</div>
+                                    <div>
+                                        <strong>Le widget Compteur (Counter)</strong> fait partie d'Elementor gratuit. Vous n'avez <strong>pas besoin</strong> de la version Pro pour réaliser cet exercice. Le compteur anime un chiffre de 0 jusqu'à la valeur définie lorsque le visiteur fait défiler la page jusqu'à ce widget.
+                                    </div>
+                                </div>
+
+                                <p><strong>Options disponibles du widget Compteur :</strong></p>
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    <span class="option-tag">Nombre de départ</span>
+                                    <span class="option-tag">Nombre de fin</span>
+                                    <span class="option-tag">Préfixe (ex: "+")</span>
+                                    <span class="option-tag">Suffixe (ex: "%", "k")</span>
+                                    <span class="option-tag">Titre sous le chiffre</span>
+                                    <span class="option-tag">Durée animation (ms)</span>
+                                </div>
+
+                                <div class="step-nav">
+                                    <div></div>
+                                    <button class="btn-ghost" onclick="openStepByIndex(1)">Suivant →</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══ ÉTAPE 1 : CRÉER LA SECTION ═══ -->
+                <section class="step-section reveal" id="step1">
+                    <div class="step-card">
+                        <div class="step-header" onclick="toggleStep(this)">
+                            <div class="step-number" id="stepNum1">01</div>
+                            <div class="step-header-text">
+                                <h3>Créer une nouvelle section</h3>
+                                <div class="step-subtitle">Ajouter la section « Nos Chiffres Clés »</div>
+                            </div>
+                            <div class="step-toggle">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                            </div>
+                        </div>
+                        <div class="step-body">
+                            <div class="step-content">
+                                <p>Nous allons d'abord créer le conteneur principal qui accueillera nos 4 compteurs.</p>
+
+                                <ul class="instruction-list">
+                                    <li>
+                                        <span class="inst-icon">1</span>
+                                        <span>Dans l'éditeur Elementor, cliquez sur le bouton <strong>« + »</strong> (icône rouge avec un dossier) pour ajouter une nouvelle section. Ce bouton se trouve en bas de votre contenu existant ou entre deux sections.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">2</span>
+                                        <span>Dans la fenêtre qui apparaît, vous pouvez choisir <strong>« Conteneur »</strong> (Elementor 3.x+) ou <strong>« Section »</strong> classique. Pour cet exercice, les deux fonctionnent.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">3</span>
+                                        <span>Cliquez sur l'icône <strong>⚙️ paramètres</strong> de la section (roue crantée en haut à gauche de la section) pour accéder à ses options.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">4</span>
+                                        <span>Dans l'onglet <strong>« Mise en page »</strong> (Layout), réglez la <strong>largeur du contenu</strong> sur <strong>« Boxed »</strong> (encadré) avec une largeur personnalisée de <strong>1140px</strong> ou <strong>« Full Width »</strong> selon votre design.</span>
+                                    </li>
+                                </ul>
+
+                                <div class="screenshot-placeholder">
+                                    <div class="ss-icon">🖥️</div>
+                                    <div class="ss-label">Zone d'aperçu — Bouton « + » pour ajouter une section dans Elementor</div>
+                                </div>
+
+                                <div class="callout callout-tip">
+                                    <div class="callout-icon">✅</div>
+                                    <div>
+                                        <strong>Astuce :</strong> Si vous utilisez les <strong>Conteneurs Flexbox</strong> (Elementor 3.6+), créez un conteneur puis ajoutez 4 conteneurs internes en mode <strong>« Row »</strong> (ligne) pour obtenir 4 colonnes côte à côte.
+                                    </div>
+                                </div>
+
+                                <div class="step-nav">
+                                    <button class="btn-ghost" onclick="openStepByIndex(0)">← Précédent</button>
+                                    <button class="btn-ghost" onclick="openStepByIndex(2)">Suivant →</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══ ÉTAPE 2 : STRUCTURE 4 COLONNES ═══ -->
+                <section class="step-section reveal" id="step2">
+                    <div class="step-card">
+                        <div class="step-header" onclick="toggleStep(this)">
+                            <div class="step-number" id="stepNum2">02</div>
+                            <div class="step-header-text">
+                                <h3>Configurer la structure en 4 colonnes</h3>
+                                <div class="step-subtitle">Disposer les colonnes pour les compteurs</div>
+                            </div>
+                            <div class="step-toggle">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                            </div>
+                        </div>
+                        <div class="step-body">
+                            <div class="step-content">
+                                <p>Nous allons diviser notre section en <strong>4 colonnes égales (25% chacune)</strong> pour accueillir chaque compteur.</p>
+
+                                <ul class="instruction-list">
+                                    <li>
+                                        <span class="inst-icon">1</span>
+                                        <span>Lors de la création de la section, sélectionnez la <strong>structure à 4 colonnes</strong> (4 rectangles égaux côte à côte). Si vous utilisez des Conteneurs, le principe reste le même : 4 colonnes internes.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">2</span>
+                                        <span>Vérifiez que chaque colonne est réglée sur <strong>25% de largeur</strong>. Survolez la bordure entre les colonnes : la largeur s'affiche en pourcentage. Ajustez si nécessaire.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">3</span>
+                                        <span>Dans les <strong>paramètres de la section</strong>, ajoutez un titre au-dessus des compteurs : glissez un widget <strong>« Titre » (Heading)</strong> au-dessus de la ligne de colonnes ou dans un conteneur séparé avec le texte <strong>« Nos Chiffres Clés »</strong>.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">4</span>
+                                        <span>Centrez le titre et mettez-le en <strong>balise H2</strong>. Cela améliore le SEO et la hiérarchie de votre page.</span>
+                                    </li>
+                                </ul>
+
+                                <div class="screenshot-placeholder">
+                                    <div class="ss-icon">📐</div>
+                                    <div class="ss-label">Zone d'aperçu — Sélection de la structure 4 colonnes dans Elementor</div>
+                                </div>
+
+                                <div class="callout callout-warning">
+                                    <div class="callout-icon">⚠️</div>
+                                    <div>
+                                        <strong>Attention :</strong> Si vous ne voyez pas l'option 4 colonnes, vous utilisez peut-être les <strong>Conteneurs Flexbox</strong>. Dans ce cas, créez un conteneur parent en direction <strong>« Row »</strong>, puis ajoutez <strong>4 conteneurs enfants</strong> à l'intérieur. Réglez chaque enfant sur une largeur de <strong>25%</strong>.
+                                    </div>
+                                </div>
+
+                                <div class="step-nav">
+                                    <button class="btn-ghost" onclick="openStepByIndex(1)">← Précédent</button>
+                                    <button class="btn-ghost" onclick="openStepByIndex(3)">Suivant →</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══ ÉTAPE 3 : COMPTEUR COLONNE 1 ═══ -->
+                <section class="step-section reveal" id="step3">
+                    <div class="step-card">
+                        <div class="step-header" onclick="toggleStep(this)">
+                            <div class="step-number" id="stepNum3">03</div>
+                            <div class="step-header-text">
+                                <h3>Colonne 1 — +500 Clients Satisfaits</h3>
+                                <div class="step-subtitle">Configurer le premier compteur</div>
+                            </div>
+                            <div class="step-toggle">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                            </div>
+                        </div>
+                        <div class="step-body">
+                            <div class="step-content">
+                                <div class="col-indicator">📊 Colonne 1 sur 4</div>
+
+                                <p>Le premier compteur affichera <strong>+500</strong> avec le titre « Clients Satisfaits ». Voici la procédure détaillée :</p>
+
+                                <ul class="instruction-list">
+                                    <li>
+                                        <span class="inst-icon">1</span>
+                                        <span>Dans le <strong>panneau de widgets</strong> à gauche, tapez <strong>« Compteur »</strong> (ou « Counter » en anglais) dans la barre de recherche.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">2</span>
+                                        <span><strong>Glissez-déposez</strong> le widget Compteur dans la <strong>première colonne</strong> (la plus à gauche).</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">3</span>
+                                        <span>Le panneau de configuration du widget s'ouvre automatiquement à gauche. Remplissez chaque champ comme indiqué dans le tableau ci-dessous.</span>
+                                    </li>
+                                </ul>
+
+                                <table class="config-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Option</th>
+                                            <th>Valeur à saisir</th>
+                                            <th>Explication</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Nombre de départ</strong></td>
+                                            <td><code>0</code></td>
+                                            <td>L'animation commence à zéro</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Nombre de fin</strong></td>
+                                            <td><code>500</code></td>
+                                            <td>La valeur cible du compteur</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Préfixe</strong></td>
+                                            <td><code>+</code></td>
+                                            <td>Le signe « + » s'affiche avant le nombre</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Suffixe</strong></td>
+                                            <td><em>(vide)</em></td>
+                                            <td>Pas de suffixe pour ce compteur</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Titre</strong></td>
+                                            <td><code>Clients Satisfaits</code></td>
+                                            <td>Texte affiché sous le chiffre</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Durée (ms)</strong></td>
+                                            <td><code>2000</code></td>
+                                            <td>Animation sur 2 secondes</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="callout callout-tip">
+                                    <div class="callout-icon">✅</div>
+                                    <div>
+                                        <strong>Vérification :</strong> Après avoir rempli les champs, vous devriez voir dans l'aperçu en temps réel le chiffre <strong>+500</strong> avec le texte « Clients Satisfaits » en dessous. Si le « + » n'apparaît pas, vérifiez que vous l'avez bien saisi dans le champ <strong>Préfixe</strong> et non dans le champ Nombre de fin.
+                                    </div>
+                                </div>
+
+                                <div class="step-nav">
+                                    <button class="btn-ghost" onclick="openStepByIndex(2)">← Précédent</button>
+                                    <button class="btn-ghost" onclick="openStepByIndex(4)">Suivant →</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══ ÉTAPE 4 : COMPTEUR COLONNE 2 ═══ -->
+                <section class="step-section reveal" id="step4">
+                    <div class="step-card">
+                        <div class="step-header" onclick="toggleStep(this)">
+                            <div class="step-number" id="stepNum4">04</div>
+                            <div class="step-header-text">
+                                <h3>Colonne 2 — 1200 Publications Créées</h3>
+                                <div class="step-subtitle">Configurer le deuxième compteur</div>
+                            </div>
+                            <div class="step-toggle">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                            </div>
+                        </div>
+                        <div class="step-body">
+                            <div class="step-content">
+                                <div class="col-indicator">📊 Colonne 2 sur 4</div>
+
+                                <p>Même procédure que pour la colonne 1. Cette fois, nous affichons <strong>1200</strong> publications créées, sans préfixe ni suffixe.</p>
+
+                                <ul class="instruction-list">
+                                    <li>
+                                        <span class="inst-icon">1</span>
+                                        <span>Glissez-déposez un nouveau widget <strong>« Compteur »</strong> dans la <strong>deuxième colonne</strong>.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">2</span>
+                                        <span>Configurez les options selon le tableau ci-dessous.</span>
+                                    </li>
+                                </ul>
+
+                                <table class="config-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Option</th>
+                                            <th>Valeur</th>
+                                            <th>Explication</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Nombre de départ</strong></td>
+                                            <td><code>0</code></td>
+                                            <td>Départ classique à zéro</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Nombre de fin</strong></td>
+                                            <td><code>1200</code></td>
+                                            <td>Le nombre total de publications</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Préfixe</strong></td>
+                                            <td><em>(vide)</em></td>
+                                            <td>Pas de caractère devant</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Suffixe</strong></td>
+                                            <td><em>(vide)</em></td>
+                                            <td>Pas de caractère derrière</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Titre</strong></td>
+                                            <td><code>Publications Créées</code></td>
+                                            <td>Description sous le chiffre</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Durée (ms)</strong></td>
+                                            <td><code>2000</code></td>
+                                            <td>Même durée que le premier</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="callout callout-info">
+                                    <div class="callout-icon">💡</div>
+                                    <div>
+                                        <strong>Astuce gain de temps :</strong> Vous pouvez aussi <strong>dupliquer</strong> le widget de la colonne 1 (clic droit → Dupliquer), le déplacer dans la colonne 2, puis modifier uniquement les valeurs qui changent. Cela vous évite de reconfigurer le style.
+                                    </div>
+                                </div>
+
+                                <div class="step-nav">
+                                    <button class="btn-ghost" onclick="openStepByIndex(3)">← Précédent</button>
+                                    <button class="btn-ghost" onclick="openStepByIndex(5)">Suivant →</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══ ÉTAPE 5 : COMPTEUR COLONNE 3 ═══ -->
+                <section class="step-section reveal" id="step5">
+                    <div class="step-card">
+                        <div class="step-header" onclick="toggleStep(this)">
+                            <div class="step-number" id="stepNum5">05</div>
+                            <div class="step-header-text">
+                                <h3>Colonne 3 — 98% Taux de Satisfaction</h3>
+                                <div class="step-subtitle">Configurer le troisième compteur avec suffixe</div>
+                            </div>
+                            <div class="step-toggle">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                            </div>
+                        </div>
+                        <div class="step-body">
+                            <div class="step-content">
+                                <div class="col-indicator">📊 Colonne 3 sur 4</div>
+
+                                <p>Ce compteur utilise un <strong>suffixe « % »</strong> pour afficher un pourcentage. Voici la différence clé avec les compteurs précédents.</p>
+
+                                <ul class="instruction-list">
+                                    <li>
+                                        <span class="inst-icon">1</span>
+                                        <span>Glissez un widget <strong>« Compteur »</strong> dans la <strong>troisième colonne</strong>.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">2</span>
+                                        <span>Remplissez les champs. <strong>Attention :</strong> le <strong>%</strong> va dans le champ <strong>Suffixe</strong>, pas dans le champ Nombre de fin !</span>
+                                    </li>
+                                </ul>
+
+                                <table class="config-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Option</th>
+                                            <th>Valeur</th>
+                                            <th>Explication</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Nombre de départ</strong></td>
+                                            <td><code>0</code></td>
+                                            <td>Départ à zéro</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Nombre de fin</strong></td>
+                                            <td><code>98</code></td>
+                                            <td>Le pourcentage de satisfaction</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Préfixe</strong></td>
+                                            <td><em>(vide)</em></td>
+                                            <td>Pas de préfixe</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Suffixe</strong></td>
+                                            <td><code>%</code></td>
+                                            <td>Le symbole pourcentage après le nombre</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Titre</strong></td>
+                                            <td><code>Taux de Satisfaction</code></td>
+                                            <td>Description sous le chiffre</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Durée (ms)</strong></td>
+                                            <td><code>2000</code></td>
+                                            <td>Cohérence avec les autres compteurs</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="callout callout-warning">
+                                    <div class="callout-icon">⚠️</div>
+                                    <div>
+                                        <strong>Erreur fréquente :</strong> Ne saisissez <strong>pas</strong> « 98% » dans le champ Nombre de fin. Le « % » doit être séparé dans le champ <strong>Suffixe</strong>. Si vous mettez le % dans le nombre, l'animation ne fonctionnera pas correctement car Elementor ne pourra pas animer une valeur contenant du texte.
+                                    </div>
+                                </div>
+
+                                <div class="step-nav">
+                                    <button class="btn-ghost" onclick="openStepByIndex(4)">← Précédent</button>
+                                    <button class="btn-ghost" onclick="openStepByIndex(6)">Suivant →</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══ ÉTAPE 6 : COMPTEUR COLONNE 4 ═══ -->
+                <section class="step-section reveal" id="step6">
+                    <div class="step-card">
+                        <div class="step-header" onclick="toggleStep(this)">
+                            <div class="step-number" id="stepNum6">06</div>
+                            <div class="step-header-text">
+                                <h3>Colonne 4 — 5 Ans d'Expérience</h3>
+                                <div class="step-subtitle">Configurer le dernier compteur</div>
+                            </div>
+                            <div class="step-toggle">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                            </div>
+                        </div>
+                        <div class="step-body">
+                            <div class="step-content">
+                                <div class="col-indicator">📊 Colonne 4 sur 4</div>
+
+                                <p>Dernier compteur ! Celui-ci est simple : un petit chiffre (<strong>5</strong>) sans préfixe ni suffixe, avec un titre descriptif.</p>
+
+                                <ul class="instruction-list">
+                                    <li>
+                                        <span class="inst-icon">1</span>
+                                        <span>Glissez un widget <strong>« Compteur »</strong> dans la <strong>quatrième et dernière colonne</strong>.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">2</span>
+                                        <span>Configurez selon le tableau. Comme le nombre est petit (5), l'animation sera très rapide — vous pouvez augmenter la durée à <strong>3000 ms</strong> pour un effet plus visible.</span>
+                                    </li>
+                                </ul>
+
+                                <table class="config-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Option</th>
+                                            <th>Valeur</th>
+                                            <th>Explication</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Nombre de départ</strong></td>
+                                            <td><code>0</code></td>
+                                            <td>Départ à zéro</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Nombre de fin</strong></td>
+                                            <td><code>5</code></td>
+                                            <td>Les années d'expérience</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Préfixe</strong></td>
+                                            <td><em>(vide)</em></td>
+                                            <td>Pas de préfixe</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Suffixe</strong></td>
+                                            <td><em>(vide)</em></td>
+                                            <td>Pas de suffixe</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Titre</strong></td>
+                                            <td><code>Ans d'Expérience</code></td>
+                                            <td>Texte descriptif sous le chiffre</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Durée (ms)</strong></td>
+                                            <td><code>2000</code></td>
+                                            <td>Ou 3000 ms pour ralentir l'animation</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="callout callout-tip">
+                                    <div class="callout-icon">✅</div>
+                                    <div>
+                                        <strong>Bravo !</strong> Vos 4 compteurs sont maintenant configurés. Vérifiez dans l'aperçu que chaque colonne affiche le bon chiffre, préfixe/suffixe et titre. Il est temps de passer au <strong>style visuel</strong> !
+                                    </div>
+                                </div>
+
+                                <div class="step-nav">
+                                    <button class="btn-ghost" onclick="openStepByIndex(5)">← Précédent</button>
+                                    <button class="btn-ghost" onclick="openStepByIndex(7)">Suivant →</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══ ÉTAPE 7 : STYLE & DESIGN ═══ -->
+                <section class="step-section reveal" id="step7">
+                    <div class="step-card">
+                        <div class="step-header" onclick="toggleStep(this)">
+                            <div class="step-number" id="stepNum7">07</div>
+                            <div class="step-header-text">
+                                <h3>Personnaliser le style visuel</h3>
+                                <div class="step-subtitle">Couleurs, typographie et espacement</div>
+                            </div>
+                            <div class="step-toggle">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                            </div>
+                        </div>
+                        <div class="step-body">
+                            <div class="step-content">
+                                <p>Passons à l'onglet <strong>« Style »</strong> de chaque widget Compteur pour rendre la section visuellement attrayante.</p>
+
+                                <h4 style="font-family: var(--font-display); margin: 1.5rem 0 1rem; font-size: 1.05rem;">🎨 Style des chiffres (Nombre)</h4>
+                                <ul class="instruction-list">
+                                    <li>
+                                        <span class="inst-icon">1</span>
+                                        <span>Cliquez sur un widget Compteur, puis allez dans l'onglet <strong>« Style »</strong> (icône pinceau).</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">2</span>
+                                        <span>Section <strong>« Nombre »</strong> → Changez la <strong>couleur</strong> (ex : #2563EB bleu, ou votre couleur de marque). Augmentez la <strong>taille de police</strong> à <strong>48px – 64px</strong> pour un impact visuel fort.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">3</span>
+                                        <span>Choisissez une <strong>police en gras</strong> (Weight: 700 ou 800) pour que les chiffres ressortent bien.</span>
+                                    </li>
+                                </ul>
+
+                                <h4 style="font-family: var(--font-display); margin: 1.5rem 0 1rem; font-size: 1.05rem;">✏️ Style du titre</h4>
+                                <ul class="instruction-list">
+                                    <li>
+                                        <span class="inst-icon">4</span>
+                                        <span>Section <strong>« Titre »</strong> → Couleur plus discrète (ex : #6B7280 gris). Taille <strong>16px – 18px</strong>. Police : même famille que votre site.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">5</span>
+                                        <span>Ajustez l'<strong>espacement</strong> (gap) entre le nombre et le titre : environ <strong>10px – 15px</strong>.</span>
+                                    </li>
+                                </ul>
+
+                                <h4 style="font-family: var(--font-display); margin: 1.5rem 0 1rem; font-size: 1.05rem;">🖼️ Style de la section</h4>
+                                <ul class="instruction-list">
+                                    <li>
+                                        <span class="inst-icon">6</span>
+                                        <span>Cliquez sur les <strong>paramètres de la section</strong> → Onglet <strong>Style</strong> → Ajoutez une <strong>couleur d'arrière-plan</strong> (ex : #F8FAFC gris très clair, ou un fond sombre #1E293B).</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">7</span>
+                                        <span>Ajoutez du <strong>padding</strong> (marge intérieure) : <strong>80px en haut et en bas</strong> pour aérer la section.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">8</span>
+                                        <span>Optionnel : ajoutez un <strong>séparateur</strong> (bordure supérieure fine) ou un léger <strong>box-shadow</strong> pour délimiter la section.</span>
+                                    </li>
+                                </ul>
+
+                                <div class="callout callout-info">
+                                    <div class="callout-icon">💡</div>
+                                    <div>
+                                        <strong>Conseil design :</strong> Appliquez le même style à vos 4 compteurs pour un rendu homogène. Pour gagner du temps, stylisez le premier compteur parfaitement, puis faites <strong>clic droit → « Copier le style »</strong> et collez-le sur les 3 autres (<strong>clic droit → « Coller le style »</strong>).
+                                    </div>
+                                </div>
+
+                                <div class="step-nav">
+                                    <button class="btn-ghost" onclick="openStepByIndex(6)">← Précédent</button>
+                                    <button class="btn-ghost" onclick="openStepByIndex(8)">Suivant →</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══ ÉTAPE 8 : RESPONSIVE ═══ -->
+                <section class="step-section reveal" id="step8">
+                    <div class="step-card">
+                        <div class="step-header" onclick="toggleStep(this)">
+                            <div class="step-number" id="stepNum8">08</div>
+                            <div class="step-header-text">
+                                <h3>Ajuster le responsive (mobile/tablette)</h3>
+                                <div class="step-subtitle">Garantir un affichage correct sur tous les écrans</div>
+                            </div>
+                            <div class="step-toggle">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                            </div>
+                        </div>
+                        <div class="step-body">
+                            <div class="step-content">
+                                <p>Elementor gère automatiquement une partie du responsive, mais il faut <strong>vérifier et ajuster</strong> manuellement pour un résultat professionnel.</p>
+
+                                <ul class="instruction-list">
+                                    <li>
+                                        <span class="inst-icon">1</span>
+                                        <span>En bas de l'éditeur Elementor, cliquez sur l'icône <strong>« Responsive Mode »</strong> (📱 icône d'appareil). Sélectionnez la vue <strong>Tablette</strong>.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">2</span>
+                                        <span><strong>Tablette :</strong> Les 4 colonnes peuvent s'afficher sur <strong>2 lignes de 2 colonnes</strong>. Si ce n'est pas le cas, ajustez la largeur de chaque colonne à <strong>50%</strong> en vue tablette.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">3</span>
+                                        <span>Passez en vue <strong>Mobile</strong>. Vérifiez que les compteurs s'affichent en <strong>une seule colonne</strong> (empilés verticalement). C'est généralement le comportement par défaut.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">4</span>
+                                        <span>Ajustez la <strong>taille des chiffres</strong> pour mobile : réduisez de 48–64px à <strong>36–42px</strong> pour éviter que les nombres débordent.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">5</span>
+                                        <span>Réduisez le <strong>padding de la section</strong> à <strong>40px haut et bas</strong> en mobile pour économiser de l'espace vertical.</span>
+                                    </li>
+                                </ul>
+
+                                <div class="callout callout-tip">
+                                    <div class="callout-icon">✅</div>
+                                    <div>
+                                        <strong>Test rapide :</strong> Utilisez les 3 vues (Desktop, Tablet, Mobile) dans Elementor pour vérifier que tout est correct. N'oubliez pas de regarder aussi l'<strong>aperçu réel</strong> (icône œil 👁️) et de redimensionner votre navigateur pour tester.
+                                    </div>
+                                </div>
+
+                                <div class="step-nav">
+                                    <button class="btn-ghost" onclick="openStepByIndex(7)">← Précédent</button>
+                                    <button class="btn-ghost" onclick="openStepByIndex(9)">Suivant →</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══ ÉTAPE 9 : PUBLIER ═══ -->
+                <section class="step-section reveal" id="step9">
+                    <div class="step-card">
+                        <div class="step-header" onclick="toggleStep(this)">
+                            <div class="step-number" id="stepNum9">09</div>
+                            <div class="step-header-text">
+                                <h3>Publier et tester l'animation</h3>
+                                <div class="step-subtitle">Vérification finale et mise en ligne</div>
+                            </div>
+                            <div class="step-toggle">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                            </div>
+                        </div>
+                        <div class="step-body">
+                            <div class="step-content">
+                                <p>C'est le moment de vérifier que tout fonctionne parfaitement avant de publier.</p>
+
+                                <ul class="instruction-list">
+                                    <li>
+                                        <span class="inst-icon">1</span>
+                                        <span>Cliquez sur l'icône <strong>👁️ Aperçu</strong> (en bas à gauche) pour voir le résultat final dans un nouvel onglet.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">2</span>
+                                        <span><strong>Faites défiler la page</strong> jusqu'à la section « Nos Chiffres Clés ». L'animation des compteurs doit se déclencher automatiquement : les chiffres montent de <strong>0 jusqu'à la valeur finale</strong>.</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">3</span>
+                                        <span>Vérifiez les <strong>4 résultats attendus</strong> :</span>
+                                    </li>
+                                </ul>
+
+                                <table class="config-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Colonne</th>
+                                            <th>Résultat attendu</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td><strong>Col. 1</strong></td><td><code>+500</code> — Clients Satisfaits</td></tr>
+                                        <tr><td><strong>Col. 2</strong></td><td><code>1200</code> — Publications Créées</td></tr>
+                                        <tr><td><strong>Col. 3</strong></td><td><code>98%</code> — Taux de Satisfaction</td></tr>
+                                        <tr><td><strong>Col. 4</strong></td><td><code>5</code> — Ans d'Expérience</td></tr>
+                                    </tbody>
+                                </table>
+
+                                <ul class="instruction-list">
+                                    <li>
+                                        <span class="inst-icon">4</span>
+                                        <span>Si tout est correct, retournez dans l'éditeur Elementor et cliquez sur le bouton vert <strong>« Publier »</strong> (ou « Mettre à jour » si la page existe déjà).</span>
+                                    </li>
+                                    <li>
+                                        <span class="inst-icon">5</span>
+                                        <span>Visitez votre page publique pour vérifier l'animation en conditions réelles. <strong>Testez aussi sur votre téléphone</strong> pour confirmer le responsive.</span>
+                                    </li>
+                                </ul>
+
+                                <div class="callout callout-tip">
+                                    <div class="callout-icon">🎉</div>
+                                    <div>
+                                        <strong>Félicitations !</strong> Votre section « Nos Chiffres Clés » est terminée et en ligne. L'animation de défilement crée un effet professionnel et engageant qui capte l'attention des visiteurs et met en valeur vos statistiques clés.
+                                    </div>
+                                </div>
+
+                                <div class="step-nav">
+                                    <button class="btn-ghost" onclick="openStepByIndex(8)">← Précédent</button>
+                                    <button class="btn-glow" onclick="scrollToPreview()">🎯 Voir la démo →</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ═══════════════════════════════════════════
+                     PREVIEW — LIVE DEMO
+                     ═══════════════════════════════════════════ -->
+                <section class="preview-section reveal" id="preview">
+                    <div class="text-center mb-4">
+                        <div class="preview-badge">⚡ Aperçu interactif</div>
+                        <h2 class="preview-title">Nos Chiffres Clés</h2>
+                        <p class="preview-subtitle">Voici à quoi ressemblera votre section une fois terminée dans Elementor</p>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-lg-3 col-md-6 col-6">
+                            <div class="counter-card reveal">
+                                <div class="counter-icon">👥</div>
+                                <div class="counter-value" data-prefix="+" data-target="500" data-suffix="">+0</div>
+                                <div class="counter-label">Clients Satisfaits</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-6">
+                            <div class="counter-card reveal">
+                                <div class="counter-icon">📝</div>
+                                <div class="counter-value" data-prefix="" data-target="1200" data-suffix="">0</div>
+                                <div class="counter-label">Publications Créées</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-6">
+                            <div class="counter-card reveal">
+                                <div class="counter-icon">⭐</div>
+                                <div class="counter-value" data-prefix="" data-target="98" data-suffix="%">0%</div>
+                                <div class="counter-label">Taux de Satisfaction</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-6">
+                            <div class="counter-card reveal">
+                                <div class="counter-icon">🏆</div>
+                                <div class="counter-value" data-prefix="" data-target="5" data-suffix="">0</div>
+                                <div class="counter-label">Ans d'Expérience</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button class="btn-glow" id="replayBtn" onclick="replayCounters()">
+                            🔄 Rejouer l'animation
+                        </button>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════
+         FOOTER
+         ═══════════════════════════════════════════════════ -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-logo"><span>MODE</span> 83</div>
+            <p>Tutoriel WordPress & Elementor — Widget Compteur (Counter)</p>
+            <p style="margin-top: 4px;">Formation DWWM / REMN — Centre de Formation Numérique, Draguignan</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    /* ═══════════════════════════════════════════════════════════
+       JAVASCRIPT — INTERACTIVITÉ COMPLÈTE
+       ═══════════════════════════════════════════════════════════ */
+
+    // ── Scroll Reveal Animation ──
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // ── Toggle Steps (Accordion) ──
+    function toggleStep(header) {
+        const card = header.closest('.step-card');
+        const wasOpen = card.classList.contains('open');
+
+        // Close all other steps
+        document.querySelectorAll('.step-card.open').forEach(c => {
+            if (c !== card) c.classList.remove('open');
+        });
+
+        card.classList.toggle('open');
+
+        // Mark as completed when opened
+        if (!wasOpen) {
+            const stepNum = card.querySelector('.step-number');
+            if (stepNum && !stepNum.classList.contains('completed')) {
+                stepNum.classList.add('completed');
+                stepNum.innerHTML = '✓';
+                updateProgress();
+            }
+            // Scroll into view
+            setTimeout(() => {
+                card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+    }
+
+    function openStepByIndex(index) {
+        const section = document.getElementById('step' + index);
+        if (section) {
+            const card = section.querySelector('.step-card');
+            if (!card.classList.contains('open')) {
+                toggleStep(card.querySelector('.step-header'));
+            } else {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+    }
+
+    // ── Progress Tracking ──
+    function updateProgress() {
+        const total = 10;
+        const completed = document.querySelectorAll('.step-number.completed').length;
+        const pct = Math.round((completed / total) * 100);
+        document.getElementById('progressBar').style.width = pct + '%';
+        document.getElementById('progressPercent').textContent = pct + '%';
+
+        // Update TOC active states
+        document.querySelectorAll('.toc-list a').forEach(a => {
+            const stepIdx = a.dataset.step;
+            const stepNum = document.getElementById('stepNum' + stepIdx);
+            if (stepNum && stepNum.classList.contains('completed')) {
+                a.style.opacity = '0.6';
+            }
+        });
+    }
+
+    // ── TOC Active State on Scroll ──
+    const stepSections = document.querySelectorAll('.step-section');
+    const tocLinks = document.querySelectorAll('.toc-list a');
+
+    const tocObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const id = entry.target.id;
+                tocLinks.forEach(link => {
+                    link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+                });
+            }
+        });
+    }, { threshold: 0.3, rootMargin: '-100px 0px -60% 0px' });
+
+    stepSections.forEach(s => tocObserver.observe(s));
+
+    // ── Checklist Toggles ──
+    function toggleCheck(item) {
+        item.classList.toggle('checked');
+    }
+
+    // ── Counter Animation ──
+    function animateCounter(el) {
+        const target = parseInt(el.dataset.target);
+        const prefix = el.dataset.prefix || '';
+        const suffix = el.dataset.suffix || '';
+        const duration = 2000;
+        const start = performance.now();
+
+        function update(now) {
+            const elapsed = now - start;
+            const progress = Math.min(elapsed / duration, 1);
+
+            // Easing: ease-out cubic
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const current = Math.round(eased * target);
+
+            el.textContent = prefix + current.toLocaleString('fr-FR') + suffix;
+
+            if (progress < 1) {
+                requestAnimationFrame(update);
+            }
+        }
+
+        requestAnimationFrame(update);
+    }
+
+    // ── Observe counters for scroll trigger ──
+    const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const counters = entry.target.querySelectorAll
+                    ? [entry.target]
+                    : [];
+                if (entry.target.classList.contains('counter-value')) {
+                    animateCounter(entry.target);
+                    counterObserver.unobserve(entry.target);
+                }
+            }
+        });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.counter-value').forEach(el => {
+        counterObserver.observe(el);
+    });
+
+    // ── Replay counters ──
+    function replayCounters() {
+        document.querySelectorAll('.counter-value').forEach(el => {
+            const prefix = el.dataset.prefix || '';
+            const suffix = el.dataset.suffix || '';
+            el.textContent = prefix + '0' + suffix;
+            animateCounter(el);
+        });
+
+        // Button feedback
+        const btn = document.getElementById('replayBtn');
+        btn.textContent = '✨ Animation relancée !';
+        setTimeout(() => {
+            btn.innerHTML = '🔄 Rejouer l\'animation';
+        }, 1500);
+    }
+
+    // ── Scroll to preview ──
+    function scrollToPreview() {
+        document.getElementById('preview').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ── Smooth scroll for TOC links ──
+    tocLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const target = document.querySelector(link.getAttribute('href'));
+            if (target) {
+                const card = target.querySelector('.step-card');
+                if (card && !card.classList.contains('open')) {
+                    toggleStep(card.querySelector('.step-header'));
+                }
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+    </script>
+</body>
+</html>
